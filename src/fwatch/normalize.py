@@ -2,6 +2,10 @@ import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
+DOCKET_RE = re.compile(r"^F-\d{6}-\d{2}$")
+STRICT = re.compile(r"^F-\d{6}-\d{2}$")
+LOOSE  = re.compile(r"^F-\d{6}-\d{2}")
+
 class ValidationError(ValueError):
   pass
 
@@ -22,4 +26,14 @@ def to_decimal(s: str) -> Decimal:
   except InvalidOperation as e:
     raise ValidationError(f"bad amount: {s!r}") from e
     
-  
+def split_block_lot(s: str) -> tuple[str, str]:
+  parts = clean_ws(s).split(" ", 1)
+  if len(parts) != 2:
+    raise ValidationError(f"bad block/lot: {s!r}")
+  return parts[0], parts[1]  
+
+def check_docket(s: str) -> str:
+    s = clean_ws(s).upper()
+    if not DOCKET_RE.match(s):
+        raise ValidationError(f"bad docket: {s!r}")
+    return s
