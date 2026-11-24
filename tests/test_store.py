@@ -26,7 +26,7 @@ def make(sheriff_no="26000514", **overrides) -> Listing:
 
 @pytest.fixture
 def conn():
-    c = store.connect(":memory")
+    c = store.connect(":memory:")
     yield c 
     c.close()
 

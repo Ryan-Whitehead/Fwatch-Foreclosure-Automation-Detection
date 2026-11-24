@@ -1,0 +1,11 @@
+# Copy to config.toml and fill in. Paths are relative to THIS file's folder.
+url = "PASTE-THE-WARREN-PAGE-URL-HERE"
+user_agent = "fwatch-practicum (your-real-email@school.edu)"
+source = "warren"
+min_bytes = 500000
+must_contain = "comp-md3kyui6"
+
+# Defaults, shown for reference:
+# db_path   = "data/fwatch.db"
+# raw_dir   = "data/snapshots"
+# lock_path = "data/fwatch.lock"
