@@ -183,3 +183,23 @@ def test_events_are_kept_per_run(conn):
     run1, run2 = new_run(conn), new_run(conn)
     store.save_events(conn, run1, [Event(NEW, ("warren", "1"))])
     assert store.load_events(conn, run2) == []        
+
+# ---------- run history helpers ----------
+
+def test_no_successful_run_yet(conn):
+    assert store.has_successful_run(conn) is False
+    assert store.last_page_hash(conn) is None
+    failed = new_run(conn)
+    store.finish_run(conn, failed, "failed", "2026-11-22T10:00:01", note="boom")
+    assert store.has_successful_run(conn) is False     # a failure does not count
+
+
+def test_last_page_hash_is_from_the_latest_successful_run(conn):
+    first = new_run(conn)
+    store.finish_run(conn, first, "baseline", "t1", page_sha256="aaa")
+    second = new_run(conn)
+    store.finish_run(conn, second, "failed", "t2", page_sha256="bbb")   # ignored
+    third = new_run(conn)
+    store.finish_run(conn, third, "ok", "t3", page_sha256="ccc")
+    assert store.has_successful_run(conn) is True
+    assert store.last_page_hash(conn) == "ccc"    

@@ -97,6 +97,24 @@ def finish_run(conn, run_id, status, finished_at, *, page_sha256=None,
         (status, finished_at, page_sha256, card_count, reported_count, note, run_id),
     )
 
+SUCCESS_STATUSES = ("ok", "baseline", "unchanged")
+_MARKS = ", ".join("?" * len(SUCCESS_STATUSES)) 
+
+def has_successful_run(conn) -> bool:
+    row = conn.execute(
+        f"SELECT 1 FROM runs WHERE status IN ({_MARKS}) LIMIT 1", SUCCESS_STATUSES
+    ).fetchone()
+    return row is not None
+
+def last_page_hash(conn) -> str | None:
+    """Fingerprint of the page from the most recent successful run."""
+    row = conn.execute(
+        f"""SELECT page_sha256 FROM runs
+            WHERE status IN ({_MARKS}) AND page_sha256 IS NOT NULL
+            ORDER BY id DESC LIMIT 1""",
+        SUCCESS_STATUSES,
+    ).fetchone()
+    return row[0] if row else None
 
 # ---------- listings ----------
 
