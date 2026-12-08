@@ -15,6 +15,7 @@ from fwatch.config import ConfigError, load_config
 from fwatch.fetch import fetch
 from fwatch.lock import AlreadyRunning, single_instance
 from fwatch.run import run_once
+from fwatch.digest import save_digest
 
 EXIT_OK, EXIT_FAILED, EXIT_USAGE, EXIT_SKIPPED = 0, 1, 2, 3
 
@@ -51,4 +52,9 @@ def main(argv=None, *, fetcher=fetch, clock=datetime.now) -> int:
 
     stream = sys.stderr if outcome.exit_code else sys.stdout
     print(outcome.summary(), file=stream)
+
+    digest = save_digest(config.digest_dir, outcome.events,
+                         run_id=outcome.run_id, when=clock())
+    if digest:
+        print(f"digest written: {digest}")
     return outcome.exit_code

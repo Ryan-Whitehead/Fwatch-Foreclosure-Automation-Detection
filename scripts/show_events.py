@@ -1,39 +1,34 @@
-"""Print the events table in a readable form
+"""Print the digest for a run that is already in the database.
+
 Usage, from the project folder:
-  python scripts/show_events.py
-  python scripts/shown_events.py 2 #show events from run 2"""
-
-import json
-import sqlite3
+    python scripts/show_events.py 2
+"""
 import sys
+from datetime import datetime
 
-DB_URI = "file:data/fwatch.db?mode=ro"
+from fwatch import store
+from fwatch.digest import format_digest
 
-def describe(changes_text):
-  """Turn '{"status": ["", "SOLD"]}' into 'status: (blank) -> SOLD'."""
-  if not changes_text:
-      return ""
-  changes = json.loads(changes_text)
-  parts = []
-  for field, (old, new) in changes.items():
-      parts.append(f"{field}: {old or '(blank)'} -> {new or '(blank)'}")
-  return "; ".join(parts)
 
-def main():
-    run_filter = int(sys.argv[1]) if len(sys.argv) > 1 else None
+def main() -> int:
+    if len(sys.argv) != 2 or not sys.argv[1].isdigit():
+        print("usage: python scripts/show_events.py RUN_NUMBER", file=sys.stderr)
+        return 2
+    run_id = int(sys.argv[1])
 
-    conn = sqlite3.connect(DB_URI, uri=True)
-    count = 0
-    for event_id, run_id, source, sheriff_no, kind, changes in conn.execute(
-        "SELECT * FROM events ORDER BY id"
-    ):
-        if run_filter is not None and run_id != run_filter:
-            continue
-        print(f"run {run_id}  {kind:<8} #{sheriff_no}  {describe(changes)}")
-        count += 1
+    conn = store.connect("data/fwatch.db")
+    row = conn.execute("SELECT started_at FROM runs WHERE id = ?", (run_id,)).fetchone()
+    if row is None:
+        print(f"no run {run_id} in the database", file=sys.stderr)
+        conn.close()
+        return 1
+    events = store.load_events(conn, run_id)
     conn.close()
-    print(f"{count} event(s)")
+
+    when = datetime.fromisoformat(row["started_at"])
+    print(format_digest(events, run_id=run_id, when=when), end="")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

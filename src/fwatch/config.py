@@ -22,6 +22,7 @@ class Config:
     db_path: Path = Path("data/fwatch.db")
     raw_dir: Path = Path("data/snapshots")
     lock_path: Path = Path("data/fwatch.lock")
+    digest_dir: Path = Path("data/digests")
     min_bytes: int = 500_000
     must_contain: str | None = None
 
@@ -32,7 +33,7 @@ class Config:
 
 
 _KNOWN = {"url", "user_agent", "source", "db_path", "raw_dir", "lock_path",
-          "min_bytes", "must_contain"}
+          "min_bytes", "must_contain", "digest_dir"}
 
 
 def load_config(path) -> Config:
@@ -66,6 +67,6 @@ def load_config(path) -> Config:
         return p if p.is_absolute() else base / p
 
     fields = dict(raw)
-    for key in ("db_path", "raw_dir", "lock_path"):
+    for key in ("db_path", "raw_dir", "lock_path", "digest_dir"):
         fields[key] = resolve(raw.get(key, getattr(Config, key)))
     return Config(**fields)
