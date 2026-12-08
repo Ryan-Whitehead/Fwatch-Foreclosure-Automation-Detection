@@ -1,0 +1,13 @@
+[Unit]
+Description=Warren County foreclosure listing watcher (one run)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/foreclosure-watch
+Environment=PYTHONPATH=src
+ExecStart=%h/foreclosure-watch/.venv/bin/python -m fwatch run --config config.toml
+SuccessExitStatus=3
+
+[Unit]
+Description=Warren County foreclosure listing watcher (one run)
+OnFailure=fwatch-alert.service

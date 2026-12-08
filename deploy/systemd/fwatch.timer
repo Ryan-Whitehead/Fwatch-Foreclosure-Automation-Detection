@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the foreclosure watcher twice a day
+
+[Timer]
+OnCalendar=*-*-* 06:30:00
+OnCalendar=*-*-* 18:30:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

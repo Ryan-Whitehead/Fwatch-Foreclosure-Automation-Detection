@@ -1,0 +1,7 @@
+[Unit]
+Description=Tell me the foreclosure watcher failed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo "$$(date -Is) fwatch.service failed" >> %h/foreclosure-watch/data/alerts.log'
+ExecStart=-/usr/bin/notify-send --urgency=critical --app-name=Fwatch "Fwatch run failed" "Check: journalctl --user -u fwatch.service -n 20"
